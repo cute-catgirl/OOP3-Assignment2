@@ -232,8 +232,7 @@ public class MyArrayList implements ListADT
     @Override
     public boolean isEmpty()
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        return size == 0;
     }
 
     /**
@@ -246,8 +245,7 @@ public class MyArrayList implements ListADT
     @Override
     public boolean contains(String toFind) throws NullPointerException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        return indexOf(toFind) != -1;
     }
 
     /**
@@ -260,8 +258,17 @@ public class MyArrayList implements ListADT
     @Override
     public int indexOf(String toFind) throws NullPointerException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        checkNotNull(toFind);
+
+        for (int i = 0; i < size; i++)
+        {
+            if (elements[i].equals(toFind))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     /**
@@ -274,8 +281,15 @@ public class MyArrayList implements ListADT
     @Override
     public String[] toArray(String[] toHold) throws NullPointerException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        checkNotNull(toHold);
+
+        if (toHold.length < size)
+        {
+            toHold = new String[size];
+        }
+
+        System.arraycopy(elements, 0, toHold, 0, size);
+        return toHold;
     }
 
     /**
@@ -286,8 +300,7 @@ public class MyArrayList implements ListADT
     @Override
     public Iterator iterator()
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        return new MyArrayListIterator();
     }
     
     /**
@@ -349,7 +362,8 @@ public class MyArrayList implements ListADT
          */
         public MyArrayListIterator()
         {
-            // TODO: copy the elements and initialize the position
+            copy = Arrays.copyOf(elements, size);
+            position = 0;
         }
 
         /**
@@ -360,8 +374,7 @@ public class MyArrayList implements ListADT
         @Override
         public boolean hasNext()
         {
-            // TODO
-            throw new UnsupportedOperationException("Not implemented yet");
+            return position < copy.length;
         }
 
         /**
@@ -373,8 +386,12 @@ public class MyArrayList implements ListADT
         @Override
         public String next() throws NoSuchElementException
         {
-            // TODO
-            throw new UnsupportedOperationException("Not implemented yet");
+            if (!hasNext())
+            {
+                throw new NoSuchElementException("No elements remain");
+            }
+
+            return copy[position++];
         }
     }
 }
