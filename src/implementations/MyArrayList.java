@@ -27,6 +27,12 @@ import utilities.ListADT;
  */
 public class MyArrayList implements ListADT
 {
+	/** The starting length of the array. */
+    private static final int DEFAULT_CAPACITY = 10;
+
+    /** The default growth rate as a decimal percentage. */
+    private static final double DEFAULT_GROWTH_RATE = 0.25;
+    
     /** The array that stores the elements of the list. */
     private String[] elements;
 
@@ -41,7 +47,9 @@ public class MyArrayList implements ListADT
      */
     public MyArrayList()
     {
-        // TODO: initialize the fields
+        elements = new String[DEFAULT_CAPACITY];
+        size = 0;
+        growthRate = DEFAULT_GROWTH_RATE;
     }
 
     /**
@@ -52,8 +60,7 @@ public class MyArrayList implements ListADT
     @Override
     public int size()
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        return size;
     }
 
     /**
@@ -62,8 +69,11 @@ public class MyArrayList implements ListADT
     @Override
     public void clear()
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        for (int i = 0; i < size; i++)
+        {
+            elements[i] = null;
+        }
+        size = 0;
     }
 
     /**
@@ -79,8 +89,23 @@ public class MyArrayList implements ListADT
     public boolean add(int index, String toAdd)
             throws NullPointerException, IndexOutOfBoundsException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        checkNotNull(toAdd);
+
+        if (index < 0 || index > size)
+        {
+            throw new IndexOutOfBoundsException("Invalid index: " + index);
+        }
+
+        growIfFull();
+
+        for (int i = size; i > index; i--)
+        {
+            elements[i] = elements[i - 1];
+        }
+
+        elements[index] = toAdd;
+        size++;
+        return true;
     }
 
     /**
@@ -93,8 +118,7 @@ public class MyArrayList implements ListADT
     @Override
     public boolean add(String toAdd) throws NullPointerException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        return add(size, toAdd);
     }
 
     /**
@@ -108,8 +132,18 @@ public class MyArrayList implements ListADT
     @Override
     public boolean addAll(ListADT toAdd) throws NullPointerException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        checkNotNull(toAdd);
+
+        boolean changed = false;
+        Iterator iterator = toAdd.iterator();
+
+        while (iterator.hasNext())
+        {
+            add(iterator.next());
+            changed = true;
+        }
+
+        return changed;
     }
 
     /**
@@ -122,8 +156,8 @@ public class MyArrayList implements ListADT
     @Override
     public String get(int index) throws IndexOutOfBoundsException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        checkElementIndex(index);
+        return elements[index];
     }
 
     /**
@@ -136,8 +170,17 @@ public class MyArrayList implements ListADT
     @Override
     public String remove(int index) throws IndexOutOfBoundsException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        checkElementIndex(index);
+        String removed = elements[index];
+
+        for (int i = index; i < size - 1; i++)
+        {
+            elements[i] = elements[i + 1];
+        }
+
+        size--;
+        elements[size] = null;
+        return removed;
     }
 
     /**
@@ -150,8 +193,14 @@ public class MyArrayList implements ListADT
     @Override
     public String remove(String toRemove) throws NullPointerException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        int index = indexOf(toRemove);
+
+        if (index == -1)
+        {
+            return null;
+        }
+
+        return remove(index);
     }
 
     /**
@@ -167,8 +216,12 @@ public class MyArrayList implements ListADT
     public String set(int index, String toChange)
             throws NullPointerException, IndexOutOfBoundsException
     {
-        // TODO
-        throw new UnsupportedOperationException("Not implemented yet");
+        checkNotNull(toChange);
+        checkElementIndex(index);
+
+        String previous = elements[index];
+        elements[index] = toChange;
+        return previous;
     }
 
     /**
@@ -235,6 +288,49 @@ public class MyArrayList implements ListADT
     {
         // TODO
         throw new UnsupportedOperationException("Not implemented yet");
+    }
+    
+    /**
+     * Rejects a null argument.
+     * To reduce repetition of code.
+     *
+     * @param value the value to check
+     * @throws NullPointerException if the value is {@code null}
+     */
+    private void checkNotNull(Object value)
+    {
+        if (value == null)
+        {
+            throw new NullPointerException("Argument cannot be null");
+        }
+    }
+
+    /**
+     * Checks that an index refers to a stored element.
+     * To reduce repetition of code.
+     *
+     * @param index the index to check
+     * @throws IndexOutOfBoundsException if the index is out of range
+     */
+    private void checkElementIndex(int index)
+    {
+        if (index < 0 || index >= size)
+        {
+            throw new IndexOutOfBoundsException("Invalid index: " + index);
+        }
+    }
+
+    /**
+     * Enlarges the array if it is full, adding at least one slot.
+     * To improve readability.
+     */
+    private void growIfFull()
+    {
+        if (size == elements.length)
+        {
+            int growth = Math.max(1, (int) (elements.length * growthRate));
+            elements = Arrays.copyOf(elements, elements.length + growth);
+        }
     }
 
     /**
