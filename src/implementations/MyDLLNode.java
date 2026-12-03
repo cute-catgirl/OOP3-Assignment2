@@ -22,5 +22,40 @@ package implementations;
  */
 public class MyDLLNode
 {
-
+	private String element;
+	
+	private MyDLLNode pred;
+	private MyDLLNode succ;
+	
+	public MyDLLNode(String item, MyDLLNode prev, MyDLLNode next) {
+		this.element = item;
+		this.pred = prev;
+		this.succ = next;
+	}
+	
+	public String getElement() {
+		return this.element;
+	}
+	
+	public MyDLLNode getPred() {
+		return this.pred;
+	}
+	
+	public MyDLLNode getSucc() {
+		return this.succ;
+	}
+	
+	public String setElement(String item) {
+		String temp = this.element;
+		this.element = item;
+		return temp;
+	}
+	
+	public void setPred(MyDLLNode newPred) {
+		this.pred = newPred;
+	}
+	
+	public void setSucc(MyDLLNode newSucc) {
+		this.succ = newSucc;
+	}
 }
