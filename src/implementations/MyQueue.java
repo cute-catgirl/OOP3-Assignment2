@@ -1,5 +1,7 @@
 package implementations;
 
+import java.util.NoSuchElementException;
+
 import exceptions.EmptyQueueException;
 import utilities.Iterator;
 import utilities.QueueADT;
@@ -27,5 +29,111 @@ import utilities.QueueADT;
  */
 public class MyQueue implements QueueADT
 {
+    private MyDLL queueDLL = new MyDLL();
+    @Override
+    public void enqueue(String toAdd) throws NullPointerException {
+        queueDLL.add(toAdd);
+    }
+
+    @Override
+    public String dequeue() throws EmptyQueueException {
+        if (queueDLL.size() == 0) {
+            throw new EmptyQueueException();
+        }
+        return queueDLL.remove(0);
+    }
+
+    @Override
+    public String peek() throws EmptyQueueException {
+        if (queueDLL.size() == 0) {
+            throw new EmptyQueueException();
+        }
+        return queueDLL.get(0);
+    }
+
+    @Override
+    public void dequeueAll() {
+        queueDLL.clear();
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return queueDLL.isEmpty();
+    }
+
+    @Override
+    public boolean contains(String toFind) throws NullPointerException {
+        return queueDLL.contains(toFind);
+    }
+
+    @Override
+    public int search(String toFind) {
+        return queueDLL.indexOf(toFind) + 1;
+    }
+
+    @Override
+    public Iterator iterator() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'iterator'");
+    }
+
+    @Override
+    public boolean equals(QueueADT that) {
+        Iterator thisIt = this.iterator();
+        Iterator thatIt = that.iterator();
+        while ( thisIt.hasNext() ) {
+            if (!thatIt.hasNext()) {
+                return false;
+            }
+            String thisString = thisIt.next();
+            String thatString = thatIt.next();
+            if (!thisString.equals(thatString)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public String[] toArray(String[] holder) throws NullPointerException {
+        if (holder == null) {
+            throw new NullPointerException();
+        }
+        if (holder.length < size()) {
+            holder = new String[size()];
+        }
+        Iterator it = iterator();
+        int index = 0;
+        while ( it.hasNext() ) {
+            holder[index] = it.next();
+            index++;
+        }
+        return holder;
+    }
+
+    @Override
+    public int size() {
+        return queueDLL.size();
+    }
     
+    private class MyQueueIterator implements Iterator {
+        private MyDLL copy;
+        private int position;
+        
+        public MyQueueIterator() {
+            copy = new MyDLL();
+        }
+
+        @Override
+        public boolean hasNext() {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'hasNext'");
+        }
+
+        @Override
+        public String next() throws NoSuchElementException {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'next'");
+        }
+    }
 }
