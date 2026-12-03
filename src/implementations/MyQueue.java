@@ -68,23 +68,23 @@ public class MyQueue implements QueueADT
 
     @Override
     public int search(String toFind) {
-        return queueDLL.indexOf(toFind) + 1;
+        int indexOf = queueDLL.indexOf(toFind);
+        return indexOf == -1 ? -1 : indexOf + 1;
     }
 
     @Override
     public Iterator iterator() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'iterator'");
+        return new MyQueueIterator();
     }
 
     @Override
     public boolean equals(QueueADT that) {
-        Iterator thisIt = this.iterator();
+        if (size() != that.size()) return false;
+        
+        Iterator thisIt = iterator();
         Iterator thatIt = that.iterator();
-        while ( thisIt.hasNext() ) {
-            if (!thatIt.hasNext()) {
-                return false;
-            }
+        
+        for (int i = 0; i < size(); i++) {
             String thisString = thisIt.next();
             String thatString = thatIt.next();
             if (!thisString.equals(thatString)) {
@@ -102,12 +102,9 @@ public class MyQueue implements QueueADT
         if (holder.length < size()) {
             holder = new String[size()];
         }
-        Iterator it = iterator();
-        int index = 0;
-        while ( it.hasNext() ) {
-            holder[index] = it.next();
-            index++;
-        }
+        for (int i = 0; i < size(); i++) {
+			holder[i] = queueDLL.get(i);
+		}
         return holder;
     }
 
@@ -117,23 +114,27 @@ public class MyQueue implements QueueADT
     }
     
     private class MyQueueIterator implements Iterator {
-        private MyDLL copy;
+        private String[] copy;
         private int position;
         
         public MyQueueIterator() {
-            copy = new MyDLL();
+            copy = toArray(new String[size()]);
+			position = 0;
         }
 
         @Override
         public boolean hasNext() {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'hasNext'");
+            return position < copy.length;
         }
 
         @Override
         public String next() throws NoSuchElementException {
-            // TODO Auto-generated method stub
-            throw new UnsupportedOperationException("Unimplemented method 'next'");
+            if (!hasNext())
+            {
+                throw new NoSuchElementException("No elements remain");
+            }
+
+            return copy[position++];
         }
     }
 }
