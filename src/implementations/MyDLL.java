@@ -1,9 +1,7 @@
 package implementations;
 
-import java.util.Arrays;
 import java.util.NoSuchElementException;
 
-import implementation.MyNode;
 import utilities.Iterator;
 import utilities.ListADT;
 
@@ -35,6 +33,12 @@ public class MyDLL implements ListADT
 	private MyDLLNode tail;
 	
 	private int size;
+	
+	public MyDLL() {
+		this.head = null;
+		this.tail = null;
+		this.size = 0;
+	}
 
 	@Override
 	public int size() {
@@ -43,12 +47,21 @@ public class MyDLL implements ListADT
 
 	@Override
 	public void clear() {
-		// TODO Auto-generated method stub
+		int initialSize = size();
+		for (int i = 0; i < initialSize; i++) {
+			remove(0);
+		}
 		
 	}
 
 	@Override
 	public boolean add(int index, String toAdd) throws NullPointerException, IndexOutOfBoundsException {
+		
+		if (index < 0 || index > size()) {
+			throw new IndexOutOfBoundsException("Supplied index cannot be outside of the DLL");
+		}
+		checkNotNull(toAdd);
+		
 		if (index == 0) {
 			MyDLLNode newNode = new MyDLLNode(toAdd, null, this.head);
 
@@ -84,6 +97,9 @@ public class MyDLL implements ListADT
 
 	@Override
 	public boolean add(String toAdd) throws NullPointerException {
+		
+		checkNotNull(toAdd);
+		
 		MyDLLNode newNode = new MyDLLNode(toAdd, this.tail, null);
 
         if (this.tail != null)
@@ -110,6 +126,11 @@ public class MyDLL implements ListADT
 
 	@Override
 	public String get(int index) throws IndexOutOfBoundsException {
+		
+		if (index < 0 || index >= size()) {
+			throw new IndexOutOfBoundsException("Supplied index cannot be outside of the DLL");
+		}
+		
 		MyDLLNode counter = this.head;
 		for (int i = 0; i < index; i++) {
 			counter = counter.getSucc();
@@ -119,6 +140,15 @@ public class MyDLL implements ListADT
 
 	@Override
 	public String remove(int index) throws IndexOutOfBoundsException {
+		
+		if (index < 0 || index >= size()) {
+			throw new IndexOutOfBoundsException("Supplied index cannot be outside of the DLL");
+		}
+		
+		if (index < 0 || index >= size()) {
+			throw new IndexOutOfBoundsException("Supplied index cannot be outside of the DLL");
+		}
+		
 		if (index == 0) {
 			if (this.head == null)
 	        {
@@ -160,6 +190,7 @@ public class MyDLL implements ListADT
             this.size--;
             return item;
     	}
+    	// easier to have separate parts for first and last
     	
     	MyDLLNode counter = this.head;
 		for (int i = 0; i < index; i++) {
@@ -182,12 +213,28 @@ public class MyDLL implements ListADT
 
 	@Override
 	public String remove(String toRemove) throws NullPointerException {
-		// TODO Auto-generated method stub
+		
+		checkNotNull(toRemove);
+		
+		MyDLLNode counter = this.head;
+		for (int i = 0; i < size(); i++) {
+			if (counter.getElement() == toRemove) {
+				remove(i);
+				return toRemove;
+			}
+			counter = counter.getSucc();
+		}
 		return null;
 	}
 
 	@Override
 	public String set(int index, String toChange) throws NullPointerException, IndexOutOfBoundsException {
+		
+		if (index < 0 || index >= size()) {
+			throw new IndexOutOfBoundsException("Supplied index cannot be outside of the DLL");
+		}
+		checkNotNull(toChange);
+		
 		MyDLLNode counter = this.head;
 		for (int i = 0; i < index; i++) {
 			counter = counter.getSucc();
@@ -207,26 +254,89 @@ public class MyDLL implements ListADT
 
 	@Override
 	public boolean contains(String toFind) throws NullPointerException {
-		// TODO Auto-generated method stub
+		
+		checkNotNull(toFind);
+		
+		MyDLLNode counter = this.head;
+		for (int i = 0; i < size(); i++) {
+			if (counter.getElement() == toFind) {
+				return true;
+			}
+			counter = counter.getSucc();
+		}
 		return false;
 	}
 
 	@Override
 	public int indexOf(String toFind) throws NullPointerException {
-		// TODO Auto-generated method stub
-		return 0;
+		
+		checkNotNull(toFind);
+		
+		MyDLLNode counter = this.head;
+		for (int i = 0; i < size(); i++) {
+			if (counter.getElement() == toFind) {
+				return i;
+			}
+			counter = counter.getSucc();
+		}
+		return -1;
 	}
 
 	@Override
 	public String[] toArray(String[] toHold) throws NullPointerException {
-		// TODO Auto-generated method stub
-		return null;
+		String[] newArray;
+		
+		if (size() <= toHold.length) {
+			newArray = toHold;
+		}
+		else {
+			newArray = new String[size()];
+		}
+		for (int i = 0; i < size(); i++) {
+			newArray[i] = get(i);
+		}
+		return newArray;
 	}
 
 	@Override
 	public Iterator iterator() {
-		// TODO Auto-generated method stub
-		return null;
+		return new MyDLLIterator();
 	}
+	
+	private class MyDLLIterator implements Iterator {
+		
+		private String[] copy;
+		
+		private int position;
+
+		public MyDLLIterator() {
+			copy = toArray(new String[size()]);
+			position = 0;
+		}
+		
+		@Override
+		public boolean hasNext() {
+			return position < copy.length;
+		}
+
+		@Override
+		public String next() throws NoSuchElementException {
+			if (!hasNext())
+            {
+                throw new NoSuchElementException("No elements remain");
+            }
+
+            return copy[position++];
+		}
+		
+	}
+	
+    private void checkNotNull(Object value)
+    {
+        if (value == null)
+        {
+            throw new NullPointerException("Argument cannot be null");
+        }
+    }
     
 }
