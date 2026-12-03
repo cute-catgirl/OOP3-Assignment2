@@ -30,6 +30,7 @@ import utilities.QueueADT;
 public class MyQueue implements QueueADT
 {
     private MyDLL queueDLL = new MyDLL();
+    
     @Override
     public void enqueue(String toAdd) throws NullPointerException {
         queueDLL.add(toAdd);
@@ -69,6 +70,7 @@ public class MyQueue implements QueueADT
     @Override
     public int search(String toFind) {
         int indexOf = queueDLL.indexOf(toFind);
+        // If not found, we return -1; without this check we'd end up incrementing that to 0
         return indexOf == -1 ? -1 : indexOf + 1;
     }
 
@@ -79,11 +81,14 @@ public class MyQueue implements QueueADT
 
     @Override
     public boolean equals(QueueADT that) {
+        // If the queues are different sizes we immediately know they're not equal
         if (size() != that.size()) return false;
         
+        // Iterators for both queues
         Iterator thisIt = iterator();
         Iterator thatIt = that.iterator();
         
+        // Loop through, if any items aren't equal we return false
         for (int i = 0; i < size(); i++) {
             String thisString = thisIt.next();
             String thatString = thatIt.next();
@@ -91,17 +96,21 @@ public class MyQueue implements QueueADT
                 return false;
             }
         }
+        // We have made it to the end of the queues, and everything is equal!
         return true;
     }
 
     @Override
     public String[] toArray(String[] holder) throws NullPointerException {
+        // If holder is null, throw a NullPointerException
         if (holder == null) {
             throw new NullPointerException();
         }
+        // If holder is too small, create a new array with enough size
         if (holder.length < size()) {
             holder = new String[size()];
         }
+        // Populate holder with the contents of the queue
         for (int i = 0; i < size(); i++) {
 			holder[i] = queueDLL.get(i);
 		}
